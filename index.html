@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b35">
+<title>EDRIS | مدیریت مصارف ماهانه</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#17233d;--muted:#71809a;--navy:#101b35;--gold:#c99d42;--line:#e7ebf2;--green:#16865b;--red:#c44747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#101b35,#263b65);color:#fff;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}header .brand{color:#e6c579;font-size:12px;letter-spacing:1px;font-weight:bold}h1{font-size:23px;margin:8px 0 5px}header p{margin:0;color:#d4dced;font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 0}
+nav button,.btn{border:0;border-radius:12px;padding:11px 15px;font:inherit;cursor:pointer}
+nav button{background:#e7ebf3;color:#34415c;white-space:nowrap}nav button.active{background:var(--navy);color:white}
+main{padding-bottom:36px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 16px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 4px 18px #1c31500a}
+.stat small{color:var(--muted);display:block;font-size:12px}.stat strong{display:block;font-size:21px;margin-top:8px}.green{color:var(--green)}.red{color:var(--red)}.gold{color:#9a7022}
+.panel{margin:12px 0}.panel h2{font-size:17px;margin:0 0 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.field{flex:1;min-width:180px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce2ec;border-radius:11px;background:#fff;font:inherit;color:var(--ink);min-height:44px}
+.btn{background:var(--navy);color:#fff}.btn.goldbtn{background:var(--gold);color:#201a0d}.btn.light{background:#edf1f7;color:#263650}.btn.danger{background:#fff0f0;color:#a72d2d}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:normal}
+.empty{text-align:center;color:var(--muted);padding:22px}.bar{height:10px;background:#edf0f5;border-radius:10px;overflow:hidden;margin:8px 0 14px}.bar span{display:block;height:100%;background:var(--gold);border-radius:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.8}.tag{font-size:11px;background:#eef2f8;padding:4px 8px;border-radius:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}.card,.panel{padding:13px}table{font-size:12px}th,td{padding:9px 5px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.panel,.card{box-shadow:none;break-inside:avoid}main{padding:0}.wrap{max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand">EDRIS • PERSONAL FINANCE</div>
+<h1>مدیریت مصارف ماهانه</h1>
+<p>دفتر مالی شخصی شما — آفلاین، ساده و خصوصی</p>
+</div></header>
+<div class="wrap">
+<nav class="no-print">
+<button class="active" data-tab="dashboard">خلاصه ماه</button>
+<button data-tab="add">ثبت درآمد / مصرف</button>
+<button data-tab="records">تمام ثبت‌ها</button>
+<button data-tab="settings">تنظیمات و پشتیبان</button>
+</nav>
+<main>
+<section id="dashboard">
+<div class="row" style="align-items:end">
+<div class="field"><label>ماه گزارش</label><input type="month" id="monthFilter"></div>
+<div class="field"><label>معاش ماهانه (افغانی)</label><input type="number" id="salary" min="0" step="1" placeholder="مثلاً 30000"></div>
+<div class="field" style="flex:0 0 auto"><button class="btn goldbtn" id="saveSalary">ثبت معاش ماه</button></div>
+</div>
+<div class="grid">
+<div class="card stat"><small>درآمد این ماه</small><strong class="green" id="incomeTotal">۰</strong><small>افغانی</small></div>
+<div class="card stat"><small>مصارف این ماه</small><strong class="red" id="expenseTotal">۰</strong><small>افغانی</small></div>
+<div class="card stat"><small>باقی‌مانده</small><strong id="balanceTotal">۰</strong><small>افغانی</small></div>
+<div class="card stat"><small>تعداد ثبت‌ها</small><strong id="recordCount">۰</strong><small>مورد</small></div>
+</div>
+<div class="panel"><h2>مصارف بر اساس دسته‌بندی</h2><div id="categorySummary" class="note">هنوز مصرفی ثبت نشده است.</div></div>
+<div class="panel"><h2>آخرین ثبت‌ها</h2><div id="recent"></div></div>
+<div class="actions no-print"><button class="btn" onclick="window.print()">چاپ گزارش ماه</button><button class="btn light" id="csvBtn">دانلود گزارش Excel (CSV)</button></div>
+</section>
+
+<section id="add" class="hidden">
+<div class="panel">
+<h2>ثبت درآمد یا مصرف</h2>
+<div class="row">
+<div class="field"><label>نوع ثبت</label><select id="type"><option value="expense">مصرف</option><option value="income">درآمد</option></select></div>
+<div class="field"><label>مبلغ (افغانی)</label><input id="amount" type="number" min="1" step="1" placeholder="مبلغ را وارد کنید"></div>
+<div class="field"><label>تاریخ</label><input id="date" type="date"></div>
+</div>
+<div class="row">
+<div class="field"><label>دسته‌بندی</label><select id="category"></select></div>
+<div class="field"><label>شرح / یادداشت</label><input id="description" maxlength="120" placeholder="مثلاً خرید نان و مواد غذایی"></div>
+</div>
+<button class="btn goldbtn" id="addRecord">ذخیره ثبت</button>
+<p class="note">معاش را می‌توانید از بخش خلاصه ماه نیز ثبت کنید؛ در این قسمت درآمدهای دیگر هم قابل ثبت است.</p>
+</div>
+</section>
+
+<section id="records" class="hidden">
+<div class="panel">
+<div class="row" style="align-items:end"><div class="field"><label>نمایش ثبت‌های ماه</label><input type="month" id="recordsMonth"></div><div class="field" style="flex:0 0 auto"><button class="btn light" id="showAll">نمایش همه ماه‌ها</button></div></div>
+<div id="recordsTable"></div>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="panel">
+<h2>پشتیبان‌گیری و انتقال به دستگاه دیگر</h2>
+<p class="note">اطلاعات در حافظه همین مرورگر و همین دستگاه ذخیره می‌شود. برای انتقال بین آیفون و کامپیوتر، فایل پشتیبان را از یک دستگاه صادر و در دستگاه دیگر وارد کنید.</p>
+<div class="actions">
+<button class="btn" id="backup">دانلود پشتیبان</button>
+<label class="btn light" style="display:inline-flex;align-items:center;cursor:pointer">بازیابی پشتیبان<input id="restore" type="file" accept=".json,application/json" hidden></label>
+<button class="btn danger" id="clear">پاک‌کردن تمام اطلاعات</button>
+</div>
+</div>
+<div class="panel"><h2>درباره سیستم</h2><p class="note">EDRIS Monthly Expense PRO • نسخه آفلاین<br>واحد پول: افغانی (AFN)<br>این برنامه برای ثبت مصارف شخصی طراحی شده و بدون اینترنت کار می‌کند.</p></div>
+</section>
+</main>
+<footer>اطلاعات شما روی همین دستگاه می‌ماند • برای امنیت، مرتب پشتیبان بگیرید.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const categories=['غذا و مواد خوراکی','کرایه خانه','برق و آب','تیل و ترانسپورت','لباس و خرید','مصارف خانواده','صحت و دوا','تعلیم و آموزش','تلفن و انترنت','مهمانی و تفریح','قرض و قسط','متفرقه'];
+const key='edris_monthly_expense_v1';
+let data={records:[],salaries:{}};
+try{data=JSON.parse(localStorage.getItem(key))||data}catch(e){}
+function save(){localStorage.setItem(key,JSON.stringify(data))}
+function fmt(n){return new Intl.NumberFormat('fa-AF',{maximumFractionDigits:0}).format(Math.round(n||0))}
+function today(){return new Date().toISOString().slice(0,10)}
+function monthNow(){return today().slice(0,7)}
+function monthOf(d){return (d||'').slice(0,7)}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('monthFilter').value=monthNow();$('recordsMonth').value=monthNow();$('date').value=today();
+function fillCategories(){ $('category').innerHTML=categories.map(c=>`<option>${c}</option>`).join('') }
+fillCategories();
+function monthlyRecords(m){return data.records.filter(r=>monthOf(r.date)===m)}
+function totals(m){
+ const rs=monthlyRecords(m), salary=Number(data.salaries[m]||0);
+ const otherIncome=rs.filter(r=>r.type==='income').reduce((a,r)=>a+r.amount,0);
+ const expense=rs.filter(r=>r.type==='expense').reduce((a,r)=>a+r.amount,0);
+ return {income:salary+otherIncome,expense,balance:salary+otherIncome-expense,count:rs.length+(salary?1:0),rs};
+}
+function render(){
+ const m=$('monthFilter').value||monthNow(),t=totals(m);
+ $('salary').value=data.salaries[m]||'';
+ $('incomeTotal').textContent=fmt(t.income);$('expenseTotal').textContent=fmt(t.expense);
+ $('balanceTotal').textContent=fmt(t.balance);$('balanceTotal').className=t.balance<0?'red':'green';
+ $('recordCount').textContent=fmt(t.count);
+ const sums={};t.rs.filter(r=>r.type==='expense').forEach(r=>sums[r.category]=(sums[r.category]||0)+r.amount);
+ const entries=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+ $('categorySummary').innerHTML=entries.length?entries.map(([c,v])=>`<div><div style="display:flex;justify-content:space-between"><span>${escapeHtml(c)}</span><b>${fmt(v)} افغانی</b></div><div class="bar"><span style="width:${Math.min(100,v/Math.max(t.expense,1)*100)}%"></span></div></div>`).join(''):'هنوز مصرفی ثبت نشده است.';
+ const recent=[...t.rs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ $('recent').innerHTML=tableHtml(recent);
+ renderRecords();
+}
+function tableHtml(rs){
+ if(!rs.length)return '<div class="empty">برای این ماه هنوز ثبت وجود ندارد.</div>';
+ return `<div style="overflow-x:auto"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>دسته</th><th>شرح</th><th>مبلغ</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td><span class="tag">${r.type==='expense'?'مصرف':'درآمد'}</span></td><td>${escapeHtml(r.category||'—')}</td><td>${escapeHtml(r.description||'—')}</td><td class="${r.type==='expense'?'red':'green'}">${fmt(r.amount)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderRecords(){
+ let m=$('recordsMonth').value;let rs=m?monthlyRecords(m):data.records;
+ rs=[...rs].sort((a,b)=>b.date.localeCompare(a.date));
+ if(!rs.length){$('recordsTable').innerHTML='<div class="empty">موردی ثبت نشده است.</div>';return}
+ $('recordsTable').innerHTML=`<div style="overflow-x:auto"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>دسته</th><th>شرح</th><th>مبلغ</th><th>حذف</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${r.type==='expense'?'مصرف':'درآمد'}</td><td>${escapeHtml(r.category||'—')}</td><td>${escapeHtml(r.description||'—')}</td><td>${fmt(r.amount)}</td><td><button class="btn danger" onclick="deleteRecord('${r.id}')">حذف</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+window.deleteRecord=id=>{if(confirm('این ثبت حذف شود؟')){data.records=data.records.filter(r=>r.id!==id);save();render()}};
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ ['dashboard','add','records','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+}));
+$('monthFilter').addEventListener('change',render);$('recordsMonth').addEventListener('change',renderRecords);
+$('saveSalary').onclick=()=>{let m=$('monthFilter').value,v=Number($('salary').value);if(!m||v<0||!Number.isFinite(v)){alert('ماه و مبلغ معاش را درست وارد کنید.');return}data.salaries[m]=v;save();render();alert('معاش این ماه ثبت شد.')};
+$('addRecord').onclick=()=>{
+ const amount=Number($('amount').value),date=$('date').value,type=$('type').value;
+ if(!amount||amount<=0||!date){alert('مبلغ و تاریخ معتبر وارد کنید.');return}
+ data.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),type,amount,date,category:$('category').value,description:$('description').value.trim()});
+ save();$('amount').value='';$('description').value='';$('monthFilter').value=monthOf(date);render();alert('ثبت با موفقیت ذخیره شد.');
+};
+$('showAll').onclick=()=>{$('recordsMonth').value='';renderRecords()};
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('backup').onclick=()=>download('edris-expenses-backup.json',JSON.stringify(data,null,2),'application/json');
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.records)||typeof d.salaries!=='object')throw 0;if(confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟')){data=d;save();render();alert('پشتیبان بازیابی شد.')}}catch(err){alert('فایل پشتیبان معتبر نیست.')}e.target.value=''};
+$('clear').onclick=()=>{if(confirm('تمام درآمدها و مصارف پاک شوند؟ این کار برگشت‌پذیر نیست.')){data={records:[],salaries:{}};save();render()}};
+$('csvBtn').onclick=()=>{
+ const m=$('monthFilter').value,t=totals(m);
+ const rows=[['تاریخ','نوع','دسته‌بندی','شرح','مبلغ (افغانی)'],[m+'-01','معاش','معاش ماهانه','',data.salaries[m]||0],...t.rs.map(r=>[r.date,r.type==='expense'?'مصرف':'درآمد',r.category,r.description,r.amount])];
+ const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ download('گزارش-مصارف-'+m+'.csv',csv,'text/csv;charset=utf-8');
+};
+render();
+</script>
+</body></html>
